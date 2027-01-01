@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPS PRO — Plataforma Profissional de Pilates</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.6); }
+    video::-webkit-media-controls-panel { background-image: linear-gradient(transparent, rgba(0,0,0,0.65)); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden">
+
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div id="loginScreen" class="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 20%, #6366f1 0%, transparent 45%), radial-gradient(circle at 80% 80%, #0ea5e9 0%, transparent 45%);"></div>
+    <div class="w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 dark:border-slate-800 p-8 relative z-10">
+      <!-- Logo EPS PRO -->
+      <div class="flex flex-col items-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-3">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 17c4-8 12-8 16 0"/>
+            <circle cx="12" cy="7" r="2.5"/>
+            <path d="M7 19h10"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white">EPS <span class="text-indigo-600 dark:text-indigo-400">PRO</span></h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 text-center">Plataforma Profissional de Pilates &amp; Fisioterapia</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">E-mail ou Usuário</label>
+          <div class="relative">
+            <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="loginEmail" type="text" value="instrutor@epspro.com.br" required placeholder="seu@email.com"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Senha</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="loginPassword" type="password" value="123456" required placeholder="••••••••"
+              class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <button type="button" id="togglePasswordBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 p-1" title="Mostrar/Ocultar senha">
+              <i id="togglePasswordIcon" class="fa-regular fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <span>Entrar no EPS PRO</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center">
+        <p class="text-[11px] text-slate-400">Modo Demo liberado • Dados e vídeos salvos localmente no seu dispositivo via IndexedDB.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <!-- Backdrop mobile -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- Menu Lateral Esquerdo -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/20">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 17c4-8 12-8 16 0"/>
+              <circle cx="12" cy="7" r="2.5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-base font-black tracking-tight leading-none">EPS <span class="text-indigo-600 dark:text-indigo-400">PRO</span></div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">Método VOLL &amp; Gestão</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">
+        <!-- Renderizado via JS -->
+      </nav>
+
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+        <div class="bg-indigo-50 dark:bg-indigo-950/50 rounded-xl p-3 border border-indigo-100 dark:border-indigo-900/50">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+            <span><i class="fa-solid fa-hard-drive mr-1.5"></i>Vídeos Locais</span>
+            <span id="sidebarVideoCount">0</span>
+          </div>
+          <div class="text-[11px] text-indigo-600/80 dark:text-indigo-400/80 mt-1" id="sidebarStorageInfo">0 MB utilizados</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área de Conteúdo -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Cabeçalho -->
+      <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center gap-3">
+        <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+
+        <!-- Barra de busca -->
+        <div class="flex-1 max-w-xl relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="searchInput" type="text" placeholder="Buscar por nome em inglês, português ou objetivo..."
+            class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition">
+          <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i class="fa-solid fa-circle-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="Alternar modo Claro/Escuro">
+            <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+          </button>
+          <button id="logoutBtn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-semibold transition flex items-center gap-1.5" title="Sair">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <!-- Renderizado dinamicamente -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DO EXERCÍCIO / PLAYER ==================== -->
+  <div id="exerciseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Topo do Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="modalCategoryBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300"></span>
+            <span id="modalVideoStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold"></span>
+          </div>
+          <h2 id="modalTitleEn" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight"></h2>
+          <p id="modalTitlePt" class="text-sm text-indigo-600 dark:text-indigo-400 font-medium"></p>
+        </div>
+        <button id="closeModalBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Corpo com scroll -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-5">
+        <!-- Player de Vídeo HTML5 Próprio -->
+        <div class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
+          <div id="playerContainer" class="relative aspect-video w-full flex items-center justify-center bg-slate-950">
+            <video id="modalVideoPlayer" class="w-full h-full object-contain hidden" playsinline></video>
+            <div id="noVideoPlaceholder" class="text-center p-6 max-w-md">
+              <div class="w-16 h-16 rounded-2xl bg-slate-800/80 flex items-center justify-center mx-auto mb-3 text-slate-500">
+                <i class="fa-solid fa-video-slash text-2xl"></i>
+              </div>
+              <h3 class="text-white font-semibold text-sm">Nenhum vídeo local vinculado</h3>
+              <p class="text-slate-400 text-xs mt-1">Anexe um vídeo MP4/MOV/WebM abaixo ou na aba <strong>Biblioteca</strong>, ou assista diretamente no YouTube.</p>
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+                <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-upload"></i> Anexar vídeo agora
+                  <input id="quickAttachInput" type="file" accept="video/*" class="hidden">
+                </label>
+                <a id="modalYoutubeBtnPlaceholder" href="#" target="_blank" rel="noopener noreferrer"
+                  class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-brands fa-youtube"></i> Abrir no YouTube
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de Controles Customizada do Player -->
+          <div id="customControls" class="hidden px-4 py-3 bg-slate-900 border-t border-slate-800 space-y-2">
+            <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1"
+              class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-slate-200 text-xs">
+              <div class="flex items-center gap-2">
+                <button id="playPauseBtn" class="w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center transition">
+                  <i id="playPauseIcon" class="fa-solid fa-play text-xs"></i>
+                </button>
+                <span id="timeDisplay" class="font-mono text-[11px] text-slate-300">00:00 / 00:00</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] uppercase text-slate-400 mr-1">Velocidade:</span>
+                <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold">0.5x</button>
+                <button data-speed="1" class="speed-btn px-2 py-1 rounded-md bg-indigo-600 text-white text-[11px] font-semibold">1x</button>
+                <button data-speed="1.5" class="speed-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold">1.5x</button>
+                <button data-speed="2" class="speed-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold">2x</button>
+                <button id="loopBtn" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold flex items-center gap-1 ml-1" title="Loop automático">
+                  <i class="fa-solid fa-repeat"></i> Loop
+                </button>
+                <button id="fullscreenBtn" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold" title="Tela cheia">
+                  <i class="fa-solid fa-expand"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações rápidas abaixo do player -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="modalYoutubeBtn" href="#" target="_blank" rel="noopener noreferrer"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-brands fa-youtube text-sm"></i> Abrir no YouTube
+            </a>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip"></i> Trocar / Anexar Vídeo
+              <input id="replaceVideoInput" type="file" accept="video/*" class="hidden">
+            </label>
+          </div>
+          <button id="removeVideoBtn" class="hidden px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-regular fa-trash-can"></i> Remover vínculo
+          </button>
+        </div>
+
+        <!-- Grid de Informações -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-align-left"></i> Descrição
+            </h4>
+            <p id="modalDescription" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-bullseye"></i> Objetivo
+            </h4>
+            <p id="modalObjective" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-dumbbell"></i> O que trabalha (Músculos Alvo)
+          </h4>
+          <p id="modalMuscles" class="text-sm text-slate-700 dark:text-slate-300 font-medium"></p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check"></i> Instruções Passo a Passo (Método VOLL)
+          </h4>
+          <ol id="modalSteps" class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside leading-relaxed"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL NOVO EXERCÍCIO (ACESSÓRIOS) ==================== -->
+  <div id="newExerciseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle text-indigo-500"></i> Novo Exercício em Acessórios
+        </h3>
+        <button id="closeNewExBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="newExerciseForm" class="p-5 space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Nome (Inglês ou Original) *</label>
+          <input id="newExEn" type="text" required placeholder="Ex: Overball Bridge"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Tradução em Português *</label>
+          <input id="newExPt" type="text" required placeholder="Ex: Ponte com Overball"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Acessório</label>
+          <select id="newExAccessory" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option>Bola Suíça</option>
+            <option>Overball</option>
+            <option>Magic Circle</option>
+            <option>Faixa Elástica</option>
+            <option>Rolo (Foam Roller)</option>
+            <option>Bosu</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Objetivo</label>
+          <input id="newExObj" type="text" placeholder="Ex: Estabilização lombo-pélvica e fortalecimento de glúteos"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Músculos Trabalhados</label>
+          <input id="newExMuscles" type="text" placeholder="Ex: Glúteos, isquiotibiais, abdômen profundo"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="cancelNewExBtn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-xs">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs">Salvar Exercício</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de Notificações -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // ==================== UTILITÁRIOS ====================
+    function makeEx(cat, en, pt, customDesc, customObj, customMuscles, customSteps) {
+      const id = cat.toLowerCase().replace(/[^a-z0-9]/g, '') + '-' + en.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 28) + '-' + Math.random().toString(36).slice(2, 6);
+      return {
+        id,
+        category: cat,
+        en,
+        pt,
+        description: customDesc || `Exercício clássico/contemporâneo do Método VOLL executado no aparelho ${cat}, focado em controle motor, respiração fluida e alinhamento postural.`,
+        objective: customObj || `Desenvolver força do Power House, estabilidade articular, mobilidade de coluna e consciência corporal durante a execução de ${pt}.`,
+        muscles: customMuscles || `Power House (transverso do abdômen, oblíquos, assoalho pélvico, multífidos), estabilizadores escapulares e cadeia cinética específica.`,
+        steps: customSteps || [
+          'Posicione-se corretamente no aparelho mantendo o alinhamento neutro da coluna e escápulas estabilizadas.',
+          'Inspire preparando o movimento e ative o Power House (contração suave do abdômen e assoalho pélvico).',
+          'Expire executando o movimento de forma lenta, fluida e controlada, respeitando a amplitude sem compensações.',
+          'Retorne à posição inicial mantendo a resistência excêntrica e o controle respiratório.'
+        ]
+      };
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 MB';
+      const mb = bytes / (1024 * 1024);
+      if (mb >= 1024) return (mb / 1024).toFixed(2) + ' GB';
+      return mb.toFixed(1) + ' MB';
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec) || !isFinite(sec)) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-indigo-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 ${colors[type] || colors.info} transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== BASE COMPLETA DE EXERCÍCIOS ====================
+    const INITIAL_EXERCISES = [
+      // LADDER BARREL (16 exercícios)
+      makeEx('LADDER BARREL', 'Stretch Back', 'Alongamento Posterior / Quadríceps'),
+      makeEx('LADDER BARREL', 'Stretch Front', 'Alongamento Frontal / Isquiotibiais'),
+      makeEx('LADDER BARREL', 'Stretch Side', 'Alongamento Lateral'),
+      makeEx('LADDER BARREL', 'Bend Leg Stretch', 'Alongamento com Perna Flexionada'),
+      makeEx('LADDER BARREL', 'Swan', 'O Cisne'),
+      makeEx('LADDER BARREL', 'Horse Contemporâneo', 'Cavalo Contemporâneo'),
+      makeEx('LADDER BARREL', 'Preparação para o Horseback', 'Preparação para o Cavalo'),
+      makeEx('LADDER BARREL', 'Round Back', 'Costas Arredondadas'),
+      makeEx('LADDER BARREL', 'Flat Back', 'Costas Retas'),
+      makeEx('LADDER BARREL', 'Side to Side', 'Lado a Lado'),
+      makeEx('LADDER BARREL', 'Twist', 'Torção de Tronco'),
+      makeEx('LADDER BARREL', 'Spine Stretch', 'Alongamento da Coluna'),
+      makeEx('LADDER BARREL', 'Sit Up', 'Abdominal Completo'),
+      makeEx('LADDER BARREL', 'Bridge', 'A Ponte'),
+      makeEx('LADDER BARREL', 'Side Up / Side Body', 'Elevação Lateral do Tronco'),
+      makeEx('LADDER BARREL', 'Push Up', 'Flexão de Braços'),
+
+      // REFORMER (22 exercícios)
+      makeEx('REFORMER', 'Footworks (Toes, Arches, Heels, Running, Tendon Stretch)', 'Trabalho de Pés (Pontas, Arcos, Calcanhares, Corrida, Alongamento de Tendão)'),
+      makeEx('REFORMER', 'Bridge on Bar', 'Ponte na Barra'),
+      makeEx('REFORMER', 'Semi Circle', 'Semicírculo'),
+      makeEx('REFORMER', 'The Hundred', 'O Cem'),
+      makeEx('REFORMER', 'Arms Series (Up and Down, T/Abduction, Triceps, Circle)', 'Série de Braços (Cima e Baixo, Abdução em T, Tríceps, Círculos)'),
+      makeEx('REFORMER', 'Leg Series (Frog/Knee Extension, Lowers, Circle)', 'Série de Pernas (Sapo/Extensão de Joelhos, Descidas, Círculos)'),
+      makeEx('REFORMER', 'Short Spine Massage', 'Massagem Curta da Coluna'),
+      makeEx('REFORMER', 'Stomach Massage (Round Back, Flat Back, Reach Up, Twist)', 'Massagem no Abdômen'),
+      makeEx('REFORMER', 'Knee Stretches Series (Round Back, Arched Back, Knees Off)', 'Série de Alongamento de Joelhos'),
+      makeEx('REFORMER', 'Mermaid', 'A Sereia'),
+      makeEx('REFORMER', 'Tendon Stretch', 'Alongamento do Tendão'),
+      makeEx('REFORMER', 'Front Splits', 'Abertura Frontal'),
+      makeEx('REFORMER', 'Elephant', 'O Elefante'),
+      makeEx('REFORMER', 'Long Stretch Front', 'Alongamento Longo Frontal'),
+      makeEx('REFORMER', 'Long Back Stretch', 'Alongamento Longo Posterior'),
+      makeEx('REFORMER', 'Arms Pulling', 'Puxada de Braços'),
+      makeEx('REFORMER', 'Arms Biceps', 'Bíceps com Alças'),
+      makeEx('REFORMER', 'Scapular Adduction', 'Adução Escapular'),
+      makeEx('REFORMER', 'Rowing Back Contemporâneo (Round Back, Flat Back)', 'Remada Posterior'),
+      makeEx('REFORMER', 'Side Twist Kneeling', 'Torção Lateral Ajoelhado'),
+      makeEx('REFORMER', 'Long Box (T/Abduction, Triceps)', 'Caixa Longa'),
+      makeEx('REFORMER', 'Pushing Straps (Sitting Tall, Hug a Tree, Salute, Triceps)', 'Empurrando as Alças (Sentado Alto, Abraçando a Árvore, Saudação, Tríceps)'),
+
+      // CADILLAC (30 exercícios)
+      makeEx('CADILLAC', 'Footworks (Toes, Arches, Heels, Running, Tendon Stretch)', 'Trabalho de Pés'),
+      makeEx('CADILLAC', 'Tower', 'A Torre'),
+      makeEx('CADILLAC', 'Bridge', 'A Ponte'),
+      makeEx('CADILLAC', 'Footworks Variações (Running, Unilateral, Alongamento de Glúteo)', 'Variações de Trabalho de Pés'),
+      makeEx('CADILLAC', 'Tower (Variação)', 'Torre (Variação)'),
+      makeEx('CADILLAC', 'Monkey', 'O Macaco'),
+      makeEx('CADILLAC', 'Sit Up', 'Abdominal'),
+      makeEx('CADILLAC', 'Teaser + Tower + Roll Over', 'Teaser + Torre + Roll Over'),
+      makeEx('CADILLAC', 'Arms Pull Down', 'Puxada de Braços para Baixo'),
+      makeEx('CADILLAC', 'Arms Push Up', 'Empurrada de Braços para Cima'),
+      makeEx('CADILLAC', 'Arms Series (T/Abduction, Triceps, Circle)', 'Série de Braços'),
+      makeEx('CADILLAC', 'Leg Series (Knee Extension/Frog, Lower, Circles, Scissors, Bicycle)', 'Série de Pernas'),
+      makeEx('CADILLAC', 'Tower Adaptada com Alça de Pé', 'Torre Adaptada com Alça de Pé'),
+      makeEx('CADILLAC', 'Leg Series on Side - Up and Down', 'Série de Pernas Lateral - Cima e Baixo'),
+      makeEx('CADILLAC', 'Rolling Back', 'Rolando para Trás'),
+      makeEx('CADILLAC', 'Thigh Stretch', 'Alongamento de Coxas'),
+      makeEx('CADILLAC', 'Spine Stretch', 'Alongamento da Coluna'),
+      makeEx('CADILLAC', 'The Cat', 'O Gato'),
+      makeEx('CADILLAC', 'Swan', 'O Cisne'),
+      makeEx('CADILLAC', 'Mermaid', 'A Sereia'),
+      makeEx('CADILLAC', 'Spread Eagle Contemporâneo', 'Águia Aberta Contemporâneo'),
+      makeEx('CADILLAC', 'Spread Eagle Modificado com Bola', 'Águia Aberta Modificado com Bola'),
+      makeEx('CADILLAC', 'Hanging Pull Up', 'Barra Suspensa'),
+      makeEx('CADILLAC', 'Rowing Front (Hug a Tree, Boxe, Pushing, Circle)', 'Remada Frontal'),
+      makeEx('CADILLAC', 'Arms Pulling', 'Puxada de Braços'),
+      makeEx('CADILLAC', 'Arms Biceps', 'Bíceps'),
+      makeEx('CADILLAC', 'Arms Triceps', 'Tríceps'),
+      makeEx('CADILLAC', 'Breathing', 'Respiração'),
+      makeEx('CADILLAC', 'Front Splits', 'Abertura Frontal'),
+      makeEx('CADILLAC', 'Side Splits', 'Abertura Lateral'),
+
+      // STEP CHAIR (24 exercícios)
+      makeEx('CHAIR', 'Footwork Double Leg Pumps (V Position, Parallel/Arches, Heels)', 'Trabalho de Pés Duplo'),
+      makeEx('CHAIR', 'Footwork Single Leg Pumps', 'Trabalho de Pés Unilateral'),
+      makeEx('CHAIR', 'Footwork Standing Leg Pump (Front, Side, Crossover)', 'Bombeamento de Perna em Pé'),
+      makeEx('CHAIR', 'Going Up (Front, Side)', 'Subida na Cadeira (Frente, Lado)'),
+      makeEx('CHAIR', 'Backward Step Down', 'Descida para Trás'),
+      makeEx('CHAIR', 'Achilles Stretch', 'Alongamento do Tendão de Aquiles'),
+      makeEx('CHAIR', 'Pull Up', 'Elevação do Corpo (Pull Up)'),
+      makeEx('CHAIR', 'Side Pull Up', 'Pull Up Lateral'),
+      makeEx('CHAIR', 'Pull Up Variação Alternada', 'Pull Up Variação Alternada'),
+      makeEx('CHAIR', 'Side Body', 'Elevação Lateral do Tronco'),
+      makeEx('CHAIR', 'Side Body Twist', 'Elevação Lateral com Torção'),
+      makeEx('CHAIR', 'Press Up with the Handles / Triceps Front', 'Flexão nas Alças / Tríceps Frontal'),
+      makeEx('CHAIR', 'Press Up with the Handles / Triceps Back', 'Flexão nas Alças / Tríceps Posterior'),
+      makeEx('CHAIR', 'Bridge', 'A Ponte'),
+      makeEx('CHAIR', 'Single Leg Pump Lying Flat', 'Bombeamento Unilateral Deitado'),
+      makeEx('CHAIR', 'Swan from Floor / Swan on the Floor', 'O Cisne no Solo / Cadeira'),
+      makeEx('CHAIR', 'Triceps Sitting On / Backward Arms', 'Tríceps Sentado / Braços para Trás'),
+      makeEx('CHAIR', 'Kneeling Mermaid / Side Arm Kneeling', 'Sereia Ajoelhado'),
+      makeEx('CHAIR', 'Swan Front', 'Cisne Frontal'),
+      makeEx('CHAIR', 'Triceps', 'Tríceps'),
+      makeEx('CHAIR', 'The Cat / Kneeling Push Down', 'O Gato / Empurrada Ajoelhado'),
+      makeEx('CHAIR', 'Mermaid', 'A Sereia'),
+      makeEx('CHAIR', 'Bend Leg Stretch', 'Alongamento com Perna Flexionada'),
+      makeEx('CHAIR', 'Hamstring Stretch / Push Down', 'Alongamento de Isquiotibiais / Push Down'),
+
+      // BOLA (8 exercícios)
+      makeEx('BOLA', 'Roll Up', 'Enrolar para Cima'),
+      makeEx('BOLA', 'Roll Over', 'Rolar por Cima'),
+      makeEx('BOLA', 'One Leg Stretch', 'Alongamento de Uma Perna'),
+      makeEx('BOLA', 'Double Leg Stretch', 'Alongamento de Duas Pernas'),
+      makeEx('BOLA', 'Single Straight Leg Stretch', 'Alongamento de Uma Perna Estendida'),
+      makeEx('BOLA', 'The Scissors', 'A Tesoura'),
+      makeEx('BOLA', 'Bridge', 'A Ponte'),
+      makeEx('BOLA', 'Teaser', 'O Desafio / Teaser'),
+
+      // SOLO (MAT 34)
+      makeEx('SOLO', 'The Hundred', 'O Cem'),
+      makeEx('SOLO', 'Roll Up', 'Enrolar para Cima'),
+      makeEx('SOLO', 'Roll Over', 'Rolar por Cima'),
+      makeEx('SOLO', 'One Leg Circle', 'Círculo com Uma Perna'),
+      makeEx('SOLO', 'Rolling Like a Ball', 'Rolando como uma Bola'),
+      makeEx('SOLO', 'One Leg Stretch', 'Alongamento de Uma Perna'),
+      makeEx('SOLO', 'Double Leg Stretch', 'Alongamento de Duas Pernas'),
+      makeEx('SOLO', 'Spine Stretch', 'Alongamento da Coluna'),
+      makeEx('SOLO', 'Rocker with Open Legs', 'Balanço com Pernas Abertas'),
+      makeEx('SOLO', 'Corkscrew', 'Saca-Rolhas'),
+      makeEx('SOLO', 'The Saw', 'A Serra'),
+      makeEx('SOLO', 'Swan Dive', 'Mergulho do Cisne'),
+      makeEx('SOLO', 'One Leg Kick', 'Chute com Uma Perna'),
+      makeEx('SOLO', 'Double Leg Kick', 'Chute com Duas Pernas'),
+      makeEx('SOLO', 'The Neck Pull', 'Puxada de Pescoço'),
+      makeEx('SOLO', 'The Scissors', 'A Tesoura'),
+      makeEx('SOLO', 'Bicycle', 'A Bicicleta'),
+      makeEx('SOLO', 'The Shoulder Bridge', 'A Ponte sobre os Ombros'),
+      makeEx('SOLO', 'The Spine Twist', 'Torção da Coluna'),
+      makeEx('SOLO', 'Jack Knife', 'O Canivete'),
+      makeEx('SOLO', 'The Side Kick', 'Chute Lateral'),
+      makeEx('SOLO', 'Teaser', 'O Desafio / Teaser'),
+      makeEx('SOLO', 'Hip Twist Stretched Arms', 'Torção de Quadril com Braços Estendidos'),
+      makeEx('SOLO', 'The Swimming', 'A Natação'),
+      makeEx('SOLO', 'The Leg Pull Front', 'Tração de Pernas Frontal'),
+      makeEx('SOLO', 'Leg Pull', 'Tração de Pernas Posterior'),
+      makeEx('SOLO', 'Kneeling Side Kick', 'Chute Lateral Ajoelhado'),
+      makeEx('SOLO', 'Side Bend', 'Flexão Lateral'),
+      makeEx('SOLO', 'Boomerang', 'O Bumerangue'),
+      makeEx('SOLO', 'The Seal/Sand', 'A Foca'),
+      makeEx('SOLO', 'The Crab', 'O Caranguejo'),
+      makeEx('SOLO', 'Rocking', 'O Balanço'),
+      makeEx('SOLO', 'Control Balance', 'Balanço Controlado'),
+      makeEx('SOLO', 'Push Up', 'Flexão de Braços'),
+    ];
+
+    // Carregar exercícios customizados salvos no localStorage
+    const CUSTOM_EX_KEY = 'eps_pro_custom_exercises_v1';
+    let exercises = [...INITIAL_EXERCISES];
+    try {
+      const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_EX_KEY) || '[]');
+      if (Array.isArray(savedCustom)) exercises = [...exercises, ...savedCustom];
+    } catch (e) {}
+
+    // ==================== INDEXEDDB (Armazenamento em Gigabytes) ====================
+    const DB_NAME = 'EPS_PRO_VIDEO_DB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'videos';
+    let db = null;
+    let videoMetaMap = {}; // exerciseId -> { fileName, size, type, updatedAt }
+    let currentVideoObjectUrl = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: 'exerciseId' });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadAllVideoMeta() {
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.openCursor();
+        videoMetaMap = {};
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            const val = cursor.value;
+            videoMetaMap[val.exerciseId] = {
+              fileName: val.fileName,
+              size: val.size || (val.blob ? val.blob.size : 0),
+              type: val.type || (val.blob ? val.blob.type : 'video/mp4'),
+              updatedAt: val.updatedAt || Date.now()
+            };
+            cursor.continue();
+          } else {
+            updateStorageBadge();
+            resolve();
+          }
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    async function saveVideoToDB(exerciseId, file) {
+      if (!db) await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const record = {
+          exerciseId,
+          fileName: file.name,
+          size: file.size,
+          type: file.type || 'video/mp4',
+          blob: file,
+          updatedAt: Date.now()
+        };
+        const req = store.put(record);
+        req.onsuccess = () => {
+          videoMetaMap[exerciseId] = {
+            fileName: record.fileName,
+            size: record.size,
+            type: record.type,
+            updatedAt: record.updatedAt
+          };
+          updateStorageBadge();
+          resolve(record);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getVideoBlob(exerciseId) {
+      if (!db) return null;
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(exerciseId);
+        req.onsuccess = (e) => resolve(e.target.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function deleteVideoFromDB(exerciseId) {
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(exerciseId);
+        req.onsuccess = () => {
+          delete videoMetaMap[exerciseId];
+          updateStorageBadge();
+          resolve();
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    function updateStorageBadge() {
+      const keys = Object.keys(videoMetaMap);
+      const totalBytes = keys.reduce((acc, k) => acc + (videoMetaMap[k].size || 0), 0);
+      const countEl = document.getElementById('sidebarVideoCount');
+      const infoEl = document.getElementById('sidebarStorageInfo');
+      if (countEl) countEl.textContent = keys.length;
+      if (infoEl) infoEl.textContent = `${formatBytes(totalBytes)} utilizados`;
+    }
+
+    // ==================== IA SCANNER (Auto-Identificação) ====================
+    function matchFileToExercise(fileName) {
+      const cleanName = normalizeText(fileName.replace(/\.[^/.]+$/, ''));
+      const tokens = cleanName.split(' ').filter(t => t.length >= 3);
+      let bestEx = null;
+      let bestScore = 0;
+
+      for (const ex of exercises) {
+        const enNorm = normalizeText(ex.en);
+        const ptNorm = normalizeText(ex.pt);
+        const catNorm = normalizeText(ex.category);
+        let score = 0;
+
+        if (cleanName.includes(enNorm) && enNorm.length >= 4) score += 100;
+        if (cleanName.includes(ptNorm) && ptNorm.length >= 4) score += 90;
+
+        const targetTokens = new Set([...enNorm.split(' '), ...ptNorm.split(' ')].filter(t => t.length >= 3));
+        let hits = 0;
+        for (const t of tokens) {
+          if (targetTokens.has(t)) hits++;
+        }
+        score += hits * 12;
+
+        if (cleanName.includes(catNorm) && hits > 0) score += 25;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestEx = ex;
+        }
+      }
+      return bestScore >= 18 ? bestEx : null;
+    }
+
+    // ==================== NAVEGAÇÃO E ESTADO ====================
+    const TABS = [
+      { id: 'REFORMER', label: 'REFORMER', icon: 'fa-solid fa-sliders' },
+      { id: 'CADILLAC', label: 'CADILLAC', icon: 'fa-solid fa-cubes' },
+      { id: 'LADDER BARREL', label: 'LADDER BARREL', icon: 'fa-solid fa-archway' },
+      { id: 'CHAIR', label: 'CHAIR', icon: 'fa-solid fa-chair' },
+      { id: 'SOLO', label: 'SOLO (MAT 34)', icon: 'fa-solid fa-person-rays' },
+      { id: 'BOLA', label: 'BOLA', icon: 'fa-regular fa-circle' },
+      { id: 'ACESSÓRIOS', label: 'ACESSÓRIOS', icon: 'fa-solid fa-dumbbell' },
+      { id: 'BIBLIOTECA', label: 'BIBLIOTECA', icon: 'fa-solid fa-photo-film', divider: true },
+    ];
+
+    let activeTab = 'LADDER BARREL';
+    let searchQuery = '';
+    let activeExercise = null;
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = '';
+      TABS.forEach(tab => {
+        if (tab.divider) {
+          const div = document.createElement('div');
+          div.className = 'my-2 border-t border-slate-100 dark:border-slate-800';
+          nav.appendChild(div);
+        }
+        const count = tab.id === 'BIBLIOTECA'
+          ? Object.keys(videoMetaMap).length
+          : exercises.filter(e => e.category === tab.id).length;
+
+        const isActive = activeTab === tab.id;
+        const btn = document.createElement('button');
+        btn.className = `w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold tracking-wide transition ${
+          isActive
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-2.5">
+            <i class="${tab.icon} w-4 text-center ${isActive ? 'text-white' : 'text-indigo-500 dark:text-indigo-400'}"></i>
+            ${tab.label}
+          </span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}">${count}</span>
+        `;
+        btn.onclick = () => {
+          activeTab = tab.id;
+          closeMobileSidebar();
+          renderSidebar();
+          renderMain();
+        };
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (activeTab === 'BIBLIOTECA' && !searchQuery) {
+        renderLibraryView(main);
+        return;
+      }
+
+      const q = normalizeText(searchQuery);
+      let list = exercises;
+      if (q) {
+        list = exercises.filter(ex =>
+          normalizeText(ex.en).includes(q) ||
+          normalizeText(ex.pt).includes(q) ||
+          normalizeText(ex.objective).includes(q) ||
+          normalizeText(ex.category).includes(q)
+        );
+      } else {
+        list = exercises.filter(ex => ex.category === activeTab);
+      }
+
+      const tabInfo = TABS.find(t => t.id === activeTab);
+      const headerHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
+              ${q ? `<i class="fa-solid fa-magnifying-glass text-indigo-500 text-lg"></i> Resultados da Busca` : `${tabInfo ? tabInfo.label : activeTab}`}
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              ${list.length} exercício(s) encontrado(s) • Clique para abrir o player e instruções do Método VOLL
+            </p>
+          </div>
+          ${activeTab === 'ACESSÓRIOS' && !q ? `
+            <button id="openNewExBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-500/20 transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Novo Exercício
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      if (list.length === 0) {
+        main.innerHTML = headerHtml + `
+          <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-12 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
+              <i class="fa-solid fa-dumbbell text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 dark:text-slate-200">${activeTab === 'ACESSÓRIOS' && !q ? 'Nenhum exercício de acessório cadastrado ainda' : 'Nenhum exercício encontrado'}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+              ${activeTab === 'ACESSÓRIOS' && !q
+                ? 'Clique em "+ Novo Exercício" acima para adicionar exercícios com Bola Suíça, Overball, Magic Circle, Faixa Elástica, Rolo ou Bosu.'
+                : 'Tente buscar por outro termo em inglês, português ou objetivo.'}
+            </p>
+          </div>
+        `;
+      } else {
+        const cardsHtml = list.map((ex, idx) => {
+          const hasVideo = !!videoMetaMap[ex.id];
+          return `
+            <article data-ex-id="${ex.id}" class="ex-card group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 p-4 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                    ${q ? ex.category : '#' + (idx + 1)}
+                  </span>
+                  ${hasVideo
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center gap-1"><i class="fa-solid fa-circle-play"></i> Vídeo Local</span>`
+                    : `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center gap-1"><i class="fa-brands fa-youtube text-rose-500"></i> YouTube</span>`
+                  }
+                </div>
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition leading-snug">${ex.en}</h3>
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-1">${ex.pt}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="truncate max-w-[75%]"><i class="fa-solid fa-bullseye text-emerald-500 mr-1"></i>${ex.objective}</span>
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-play text-[10px]"></i>
+                </span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        main.innerHTML = headerHtml + `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
+      }
+
+      // Bind cards
+      main.querySelectorAll('.ex-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-ex-id');
+          const ex = exercises.find(e => e.id === id);
+          if (ex) openExerciseModal(ex);
+        });
+      });
+
+      const openNewBtn = document.getElementById('openNewExBtn');
+      if (openNewBtn) openNewBtn.onclick = () => openNewExerciseModal();
+    }
+
+    // ==================== ABA BIBLIOTECA (Upload + IA Scanner) ====================
+    function renderLibraryView(container) {
+      const keys = Object.keys(videoMetaMap);
+      const totalBytes = keys.reduce((acc, k) => acc + (videoMetaMap[k].size || 0), 0);
+
+      const attachedRows = keys.map(exId => {
+        const meta = videoMetaMap[exId];
+        const ex = exercises.find(e => e.id === exId);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-file-video text-indigo-500"></i>
+                <span class="font-semibold text-xs text-slate-900 dark:text-white truncate">${meta.fileName}</span>
+                <span class="text-[10px] text-slate-400 font-mono">${formatBytes(meta.size)}</span>
+              </div>
+              <div class="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1">
+                Vinculado a: <strong>${ex ? `${ex.category} • ${ex.en} (${ex.pt})` : exId}</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${ex ? `<button data-open-ex="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">Abrir</button>` : ''}
+              <button data-del-ex="${exId}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-[11px] font-semibold">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Biblioteca &amp; IA Scanner</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Envie múltiplos vídeos locais (armazenados em IndexedDB) com identificação automática por nome.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                <div class="text-lg font-black text-indigo-600 dark:text-indigo-400 leading-none">${keys.length}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold mt-0.5">Vídeos</div>
+              </div>
+              <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                <div class="text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none">${formatBytes(totalBytes)}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold mt-0.5">Armazenado</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dropzone de Upload Múltiplo -->
+          <label class="block cursor-pointer bg-white dark:bg-slate-900 border-2 border-dashed border-indigo-300 dark:border-indigo-700/70 hover:border-indigo-500 rounded-2xl p-8 text-center transition group">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center mx-auto mb-3 text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Selecionar múltiplos vídeos do computador/celular</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-lg mx-auto">
+              O <strong>IA Scanner</strong> compara automaticamente o nome de cada arquivo com todos os exercícios em inglês e português e vincula na aba correta.
+            </p>
+            <input id="batchVideoInput" type="file" accept="video/*" multiple class="hidden">
+          </label>
+
+          <!-- Resultado do último scanner (se houver pendentes) -->
+          <div id="scannerResultsContainer" class="space-y-2"></div>
+
+          <!-- Lista de Vídeos Salvos -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-database text-indigo-500"></i> Vídeos Armazenados no Navegador (${keys.length})
+            </h3>
+            <div class="space-y-2">
+              ${keys.length > 0 ? attachedRows : `<p class="text-xs text-slate-400 text-center py-6">Nenhum vídeo enviado ainda. Selecione seus vídeos acima para começar.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('batchVideoInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let autoLinked = 0;
+        let unmatched = [];
+
+        for (const file of files) {
+          const match = matchFileToExercise(file.name);
+          if (match) {
+            await saveVideoToDB(match.id, file);
+            autoLinked++;
+          } else {
+            unmatched.push(file);
+          }
+        }
+
+        renderSidebar();
+        renderLibraryView(container);
+
+        if (autoLinked > 0) {
+          showToast(`${autoLinked} vídeo(s) identificado(s) e vinculado(s) automaticamente!`, 'success');
+        }
+        if (unmatched.length > 0) {
+          showToast(`${unmatched.length} vídeo(s) sem correspondência exata. Vincule manualmente abaixo.`, 'info');
+          renderManualLinkPanel(unmatched);
+        }
+      });
+
+      container.querySelectorAll('[data-open-ex]').forEach(btn => {
+        btn.onclick = () => {
+          const ex = exercises.find(e => e.id === btn.getAttribute('data-open-ex'));
+          if (ex) openExerciseModal(ex);
+        };
+      });
+
+      container.querySelectorAll('[data-del-ex]').forEach(btn => {
+        btn.onclick = async () => {
+          await deleteVideoFromDB(btn.getAttribute('data-del-ex'));
+          showToast('Vínculo de vídeo removido.', 'info');
+          renderSidebar();
+          renderLibraryView(container);
+        };
+      });
+    }
+
+    function renderManualLinkPanel(files) {
+      const box = document.getElementById('scannerResultsContainer');
+      if (!box) return;
+      const optionsHtml = exercises.map(e => `<option value="${e.id}">${e.category} — ${e.en} (${e.pt})</option>`).join('');
+      box.innerHTML = `
+        <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 space-y-3">
+          <h4 class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Vincular Manualmente (${files.length})
+          </h4>
+          ${files.map((f, i) => `
+            <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-amber-200/70 dark:border-slate-700">
+              <span class="text-xs font-semibold truncate flex-1 min-w-[160px]">${f.name}</span>
+              <select id="manualSelect-${i}" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 max-w-xs">
+                ${optionsHtml}
+              </select>
+              <button data-manual-idx="${i}" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Vincular</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      box.querySelectorAll('[data-manual-idx]').forEach(btn => {
+        btn.onclick = async () => {
+          const i = Number(btn.getAttribute('data-manual-idx'));
+          const sel = document.getElementById(`manualSelect-${i}`);
+          if (!sel) return;
+          await saveVideoToDB(sel.value, files[i]);
+          showToast(`"${files[i].name}" vinculado com sucesso!`, 'success');
+          renderSidebar();
+          renderLibraryView(document.getElementById('mainContent'));
+        };
+      });
+    }
+
+    // ==================== MODAL DO EXERCÍCIO & PLAYER ====================
+    const videoEl = document.getElementById('modalVideoPlayer');
+    const customControls = document.getElementById('customControls');
+    const noVideoPlaceholder = document.getElementById('noVideoPlaceholder');
+    const playPauseIcon = document.getElementById('playPauseIcon');
+    const seekBar = document.getElementById('seekBar');
+    const timeDisplay = document.getElementById('timeDisplay');
+
+    async function openExerciseModal(ex) {
+      activeExercise = ex;
+      document.getElementById('modalCategoryBadge').textContent = ex.category;
+      document.getElementById('modalTitleEn').textContent = ex.en;
+      document.getElementById('modalTitlePt').textContent = ex.pt;
+      document.getElementById('modalDescription').textContent = ex.description;
+      document.getElementById('modalObjective').textContent = ex.objective;
+      document.getElementById('modalMuscles').textContent = ex.muscles;
+      document.getElementById('modalSteps').innerHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
+
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`Pilates ${ex.category} ${ex.en}`)}`;
+      document.getElementById('modalYoutubeBtn').href = ytUrl;
+      document.getElementById('modalYoutubeBtnPlaceholder').href = ytUrl;
+
+      await loadExerciseVideoIntoPlayer(ex.id);
+
+      const modal = document.getElementById('exerciseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    async function loadExerciseVideoIntoPlayer(exerciseId) {
+      if (currentVideoObjectUrl) {
+        URL.revokeObjectURL(currentVideoObjectUrl);
+        currentVideoObjectUrl = null;
+      }
+      const record = await getVideoBlob(exerciseId);
+      const badge = document.getElementById('modalVideoStatusBadge');
+      const removeBtn = document.getElementById('removeVideoBtn');
+
+      if (record && record.blob) {
+        currentVideoObjectUrl = URL.createObjectURL(record.blob);
+        videoEl.src = currentVideoObjectUrl;
+        videoEl.classList.remove('hidden');
+        customControls.classList.remove('hidden');
+        noVideoPlaceholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+        badge.textContent = 'Vídeo Local Conectado';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300';
+      } else {
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+        videoEl.classList.add('hidden');
+        customControls.classList.add('hidden');
+        noVideoPlaceholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+        badge.textContent = 'Sem Vídeo Local';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500';
+      }
+    }
+
+    function closeExerciseModal() {
+      videoEl.pause();
+      if (currentVideoObjectUrl) {
+        URL.revokeObjectURL(currentVideoObjectUrl);
+        currentVideoObjectUrl = null;
+      }
+      const modal = document.getElementById('exerciseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('closeModalBtn').onclick = closeExerciseModal;
+    document.getElementById('exerciseModal').addEventListener('click', (e) => {
+      if (e.target.id === 'exerciseModal') closeExerciseModal();
+    });
+
+    // Controles do Player
+    document.getElementById('playPauseBtn').onclick = () => {
+      if (videoEl.paused) videoEl.play(); else videoEl.pause();
+    };
+    videoEl.addEventListener('play', () => playPauseIcon.className = 'fa-solid fa-pause text-xs');
+    videoEl.addEventListener('pause', () => playPauseIcon.className = 'fa-solid fa-play text-xs');
+    videoEl.addEventListener('timeupdate', () => {
+      if (videoEl.duration) {
+        seekBar.value = (videoEl.currentTime / videoEl.duration) * 100;
+        timeDisplay.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(videoEl.duration)}`;
+      }
+    });
+    seekBar.addEventListener('input', () => {
+      if (videoEl.duration) {
+        videoEl.currentTime = (seekBar.value / 100) * videoEl.duration;
+      }
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.onclick = () => {
+        const speed = Number(btn.getAttribute('data-speed'));
+        videoEl.playbackRate = speed;
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold';
+        });
+        btn.className = 'speed-btn px-2 py-1 rounded-md bg-indigo-600 text-white text-[11px] font-semibold';
+      };
+    });
+
+    const loopBtn = document.getElementById('loopBtn');
+    loopBtn.onclick = () => {
+      videoEl.loop = !videoEl.loop;
+      loopBtn.className = videoEl.loop
+        ? 'px-2 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-semibold flex items-center gap-1 ml-1'
+        : 'px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold flex items-center gap-1 ml-1';
+    };
+
+    document.getElementById('fullscreenBtn').onclick = () => {
+      if (videoEl.requestFullscreen) videoEl.requestFullscreen();
+      else if (videoEl.webkitRequestFullscreen) videoEl.webkitRequestFullscreen();
+    };
+
+    // Anexar/Trocar vídeo no modal
+    async function handleSingleAttach(file) {
+      if (!file || !activeExercise) return;
+      await saveVideoToDB(activeExercise.id, file);
+      await loadExerciseVideoIntoPlayer(activeExercise.id);
+      renderSidebar();
+      renderMain();
+      showToast('Vídeo vinculado ao exercício com sucesso!', 'success');
+    }
+    document.getElementById('quickAttachInput').addEventListener('change', (e) => handleSingleAttach(e.target.files[0]));
+    document.getElementById('replaceVideoInput').addEventListener('change', (e) => handleSingleAttach(e.target.files[0]));
+    document.getElementById('removeVideoBtn').onclick = async () => {
+      if (!activeExercise) return;
+      await deleteVideoFromDB(activeExercise.id);
+      await loadExerciseVideoIntoPlayer(activeExercise.id);
+      renderSidebar();
+      renderMain();
+      showToast('Vínculo de vídeo removido.', 'info');
+    };
+
+    // ==================== NOVO EXERCÍCIO (ACESSÓRIOS) ====================
+    function openNewExerciseModal() {
+      const m = document.getElementById('newExerciseModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeNewExerciseModal() {
+      const m = document.getElementById('newExerciseModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('closeNewExBtn').onclick = closeNewExerciseModal;
+    document.getElementById('cancelNewExBtn').onclick = closeNewExerciseModal;
+    document.getElementById('newExerciseForm').onsubmit = (e) => {
+      e.preventDefault();
+      const en = document.getElementById('newExEn').value.trim();
+      const pt = document.getElementById('newExPt').value.trim();
+      const acc = document.getElementById('newExAccessory').value;
+      const obj = document.getElementById('newExObj').value.trim();
+      const muscles = document.getElementById('newExMuscles').value.trim();
+      const newEx = makeEx('ACESSÓRIOS', `${en} (${acc})`, pt, `Exercício utilizando o acessório ${acc} no Método VOLL.`, obj || undefined, muscles || undefined);
+      exercises.push(newEx);
+      try {
+        const saved = JSON.parse(localStorage.getItem(CUSTOM_EX_KEY) || '[]');
+        saved.push(newEx);
+        localStorage.setItem(CUSTOM_EX_KEY, JSON.stringify(saved));
+      } catch (err) {}
+      e.target.reset();
+      closeNewExerciseModal();
+      renderSidebar();
+      renderMain();
+      showToast('Novo exercício adicionado em Acessórios!', 'success');
+    };
+
+    // ==================== LOGIN, TEMA, BUSCA & SIDEBAR MOBILE ====================
+    document.getElementById('togglePasswordBtn').onclick = () => {
+      const input = document.getElementById('loginPassword');
+      const icon = document.getElementById('togglePasswordIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye text-sm';
+      }
+    };
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      await openDB();
+      await loadAllVideoMeta();
+      renderSidebar();
+      renderMain();
+      showToast('Bem-vindo ao EPS PRO!', 'success');
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    };
+
+    // Tema Claro/Escuro
+    document.getElementById('themeToggleBtn').onclick = () => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+    };
+
+    // Busca em tempo real
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderMain();
+    });
+    clearSearchBtn.onclick = () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderMain();
+    };
+
+    // Sidebar Mobile
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+    document.getElementById('openSidebarBtn').onclick = () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    };
+    document.getElementById('closeSidebarBtn').onclick = closeMobileSidebar;
+    document.getElementById('sidebarBackdrop').onclick = closeMobileSidebar;
+  </script>
+</body>
+</html>
